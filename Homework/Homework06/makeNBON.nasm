@@ -20,33 +20,31 @@ doneFmt:    db      10, "Called makeNBO() %d times.", 10, 0
         global  main
 
 main:
-        push    rbx                     ; rbx = loop index (callee-saved)
-        push    r12                     ; r12 = current test value
-        push    r13                     ; r13 = result from makeNBO
-                                        ; 3 pushes + return address = 32 bytes,
-                                        ; so rsp is 16-byte aligned here
+        push    rbx                  
+        push    r12                   
+        push    r13                     
 
         ; ---- report host byte order using the C function ----
-        call    isLittleEndian          ; eax = 1 if little-endian
+        call    isLittleEndian       
         lea     rsi, [rel bigStr]
         lea     rdx, [rel littleStr]
         test    eax, eax
-        cmovnz  rsi, rdx                ; pick the matching string
+        cmovnz  rsi, rdx               
         lea     rdi, [rel hdrFmt]
-        xor     eax, eax                ; no vector registers for printf
+        xor     eax, eax                
         call    printf
 
         ; ---- loop: call makeNBO() on each test value ----
-        xor     ebx, ebx                ; i = 0
+        xor     ebx, ebx                
 .loop:
         cmp     ebx, NUM_TESTS
         jge     .done
 
         lea     rax, [rel tests]
-        mov     r12d, [rax + rbx*4]     ; value = tests[i]
+        mov     r12d, [rax + rbx*4]     
 
-        mov     edi, r12d               ; argument 1 = value
-        call    makeNBO                 ; eax = value in Network Byte Order
+        mov     edi, r12d             
+        call    makeNBO                 
         mov     r13d, eax
 
         ; printf(testFmt, i + 1, value, result)
